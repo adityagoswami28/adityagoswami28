@@ -1,4 +1,4 @@
-// Screenshot every .panel in profile.html, light and dark, into ../assets/<id>-light.png / -dark.png
+// Screenshot every .panel in profile.html, light only (Aditya prefers light on GitHub), into ../assets/<id>.png
 import { chromium } from '/home/aditya/projects/eleven-fifty-nine/node_modules/playwright/index.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -20,12 +20,12 @@ await p.evaluate(() => {
   document.querySelectorAll('.cardbox .iact').forEach(a => { a.style.marginTop = 'auto'; });
 });
 const ids = await p.$$eval('.panel', els => els.map(e => e.id));
-for (const theme of ['light', 'dark']) {
+for (const theme of ['light']) {
   await p.evaluate(t => document.querySelector('.sk').setAttribute('data-theme', t), theme);
   await p.waitForTimeout(300);
   for (const id of ids) {
-    await p.locator('div.panel#' + id).screenshot({ path: path.join(out, `${id}-${theme}.png`) });
+    await p.locator('div.panel#' + id).screenshot({ path: path.join(out, `${id}.png`) });
   }
 }
 await b.close();
-console.log('shot', ids.length * 2, 'pictures');
+console.log('shot', ids.length, 'pictures');

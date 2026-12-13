@@ -37,9 +37,11 @@ hero = copy.copy(home.select_one("section.hero"))
 heads = hero.select(".pagehead li .v")
 heads[2].string = "github"
 hero.select_one("p.lead").string = (
-    "This is the code side of my sketchbook. Rough ideas, real builds, "
-    "and honest notes on what worked and what broke."
+    "Apps, agents and AI systems I build to get more done."
 )
+for li in hero.select(".sticky li span"):
+    if "brand" in li.get_text():
+        li.string = "shipping apps"
 hero.select_one(".cta").decompose()
 panels.append(panel("hero", f'<div class="wrap logobar">{logo}</div>{hero}', 1120))
 
@@ -47,14 +49,15 @@ panels.append(panel("hero", f'<div class="wrap logobar">{logo}</div>{hero}', 112
 builds = home.select_one("#builds")
 head = copy.copy(builds.select_one(".sechead"))
 head.select_one("p.lead").string = (
-    "Each one started as something that annoyed me, or a question I wanted answered. "
-    "Open one for the build notes."
+    "Open a card for the build notes."
 )
 panels.append(panel("h-built", f'<section class="sec"><div class="wrap">{head}</div></section>', 1120))
 
 
-def card(pid, art, button=None):
+def card(pid, art, text, button=None):
     art = copy.copy(art)
+    art.select_one("h3 + p").string = text
+    art.select_one("p.inside").decompose()
     for c in ("c5", "c7", "tilt-r", "tilt-l"):
         if c in art.get("class", []):
             art["class"].remove(c)
@@ -66,14 +69,14 @@ def card(pid, art, button=None):
         b.clear()
         b.append(button + " ")
         b.append(svg)
-    panels.append(panel(pid, f'<div class="cardbox">{art}</div>', 600))
+    panels.append(panel(pid, f'<div class="cardbox">{art}</div>', 470))
 
 
 cards = home.select("#builds article.icard")
-card("card-bam", cards[0])
-card("card-mc", cards[1])
+card("card-bam", cards[0], "A free iPhone app that counts the time since you last did something. On the App Store since June 2026.")
+card("card-mc", cards[1], "One place to see what my AI agents are doing and approve their work.")
 linden = projects.select_one("article.k-demo")
-card("card-linden", linden, "Walk through it")
+card("card-linden", linden, "An ink floor plan that stands up in 3D and lets you walk inside, in the browser.", "Walk through it")
 
 # 11:59: a new card, built from the Linden House card
 game = copy.copy(linden)
@@ -83,15 +86,7 @@ img["src"] = GAME_PIC.as_uri()
 img["alt"] = "11:59: a red phone, a desk clock at 11:47 and a telescope at a snowy mountain observatory."
 img["width"], img["height"] = "1600", "900"
 game.select_one("h3 a").string = "11:59"
-game.select_one("h3 + p").string = (
-    "A first-person mystery at a mountain observatory. Midnight keeps repeating. "
-    "Find out why, and make it past 11:59."
-)
-inside = game.select_one("p.inside")
-inside.clear()
-inside.append(frag('<span class="k">Inside</span> <span>a red phone</span> <span>twelve minutes</span> '
-                   '<span>a notebook that remembers</span>'))
-card("card-game", game, "Play it in your browser")
+card("card-game", game, "A first-person mystery at a mountain observatory. Make it past midnight.", "Play it")
 
 # 3. section headings in the same style, one marker swipe each
 ul = head.select_one("svg.ul")
@@ -104,16 +99,15 @@ def heading(pid, before, word, after="", mark="mk-t", lead=""):
     panels.append(panel(pid, f'<section class="sec"><div class="wrap">{h}</div></section>', 1120))
 
 
-heading("h-wins", "Wins ", "so far", lead="Real numbers only. I'd rather undersell it.")
-heading("h-setup", "How my ", "setup", " works", mark="mk-s",
-        lead="One home server, a few agents, and one memory they all share.")
+heading("h-wins", "", "Highlights")
+heading("h-setup", "How my ", "setup", " works", mark="mk-s")
 
 # 4. resources: the torn sage page, the email box swapped for a repo button
 skills = copy.copy(home.select_one("#skills"))
 skills.select_one(".pg").decompose()
 skills.select_one("p.lead").string = (
-    "The skills and guides I use every day, with notes on how to bend them to your own setup. "
-    "All in one public repo, free to copy."
+    "The AI skills and guides I use every day, with notes on how to adapt them. "
+    "Free in one public repo."
 )
 form = skills.select_one("form")
 arrow = form.select_one("button svg")
@@ -128,7 +122,7 @@ about.select_one("a.resume").decompose()
 for a in about.select("a"):
     a.name = "span"
     del a["href"]
-panels.append(panel("about", str(about), 1120))
+# (the about panel is left out of the README; kept here in case it comes back)
 
 # the page: the website's own <head>, so fonts and colors match exactly
 head_html = str(home.head)
@@ -141,7 +135,7 @@ style = """
   .panel#hero .sec{padding-top:8px}
   .logobar{padding-top:28px}
   .logobar .logo{display:inline-block}
-  .cardbox{padding:40px 34px 44px 26px}
+  .cardbox{padding:36px 30px 40px 22px}
   .cardbox .icard{margin:0;width:auto}
   .panel .hero h1{margin-top:.2em}
   .panel#hero .lead{max-width:30ch}
