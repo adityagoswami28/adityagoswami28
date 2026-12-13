@@ -1,0 +1,1 @@
+export LD_LIBRARY_PATH=/tmp/claude-1000/-home-aditya--t3-scratch-2026-12-13-unslop-knowing-what-you-know-a7c8954f/4796face-9145-4f5f-a21c-c000294ab473/scratchpad/chromelibs/root/usr/lib/x86_64-linux-gnu
